@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Invoice</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-light: #6366f1;
+      --primary-dark: #4338ca;
+      --secondary: #f97316;
+      --secondary-light: #fb923c;
+      --accent: #10b981;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --light: #f9fafb;
+      --dark: #1f2937;
+      --gray: #6b7280;
+      --gray-light: #e5e7eb;
+      --box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      --transition: all 0.3s ease;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #f9fafb 0%, #e5e7eb 100%);
+      color: var(--dark);
+      line-height: 1.6;
+    }
+
+    .navbar {
+      background: linear-gradient(to right, var(--primary-dark), var(--primary));
+      color: white;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--box-shadow);
+    }
+
+    .navbar-brand {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: white;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .navbar-brand i {
+      color: var(--secondary);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.5rem;
+    }
+
+    .nav-links a {
+      color: white;
+      text-decoration: none;
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .nav-links a:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+      transform: translateY(-2px);
+    }
+
+    .nav-links a.active {
+      background-color: rgba(255, 255, 255, 0.2);
+      font-weight: bold;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 2rem auto;
+      padding: 0 2rem;
+    }
+
+    .animated {
+      animation: fadeIn 0.5s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 {
+      color: var(--primary);
+      margin-bottom: 2rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      position: relative;
+      padding-bottom: 0.5rem;
+    }
+
+    h1::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100px;
+      height: 3px;
+      background: linear-gradient(to right, var(--primary), var(--secondary));
+      border-radius: 2px;
+    }
+
+    h1 i {
+      color: var(--secondary);
+    }
+
+    .form-container {
+      background-color: white;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: var(--box-shadow);
+      margin-bottom: 2rem;
+      border-left: 4px solid var(--primary);
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+      position: relative;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    label i {
+      color: var(--secondary);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--gray-light);
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: var(--transition);
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+    }
+
+    select.form-control {
+      background-image: linear-gradient(45deg, transparent 50%, var(--primary) 50%), 
+                        linear-gradient(135deg, var(--primary) 50%, transparent 50%);
+      background-position: calc(100% - 20px) calc(1em + 2px), 
+                           calc(100% - 15px) calc(1em + 2px);
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      appearance: none;
+    }
+
+    textarea.form-control {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    .btn {
+      padding: 0.75rem 1.5rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-primary {
+      background: linear-gradient(to right, var(--primary), var(--primary-light));
+      color: white;
+    }
+
+    .btn-secondary {
+      background: linear-gradient(to right, var(--secondary), var(--secondary-light));
+      color: white;
+    }
+
+    .btn-secondary:hover {
+      background: linear-gradient(to right, var(--secondary-dark), var(--secondary));
+    }
+
+    .btn-danger {
+      background: linear-gradient(to right, var(--danger), #f87171);
+      color: white;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 2px dashed var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-outline:hover {
+      background-color: var(--primary);
+      color: white;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .invoice-item {
+      background-color: #f8fafc;
+      padding: 1.5rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      border-left: 3px solid var(--accent);
+      transition: var(--transition);
+      position: relative;
+    }
+
+    .invoice-item:hover {
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    }
+
+    .invoice-item .btn-danger {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      padding: 0.5rem;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+    }
+
+    h3 {
+      color: var(--primary);
+      margin: 2rem 0 1rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    h3 i {
+      color: var(--secondary);
+    }
+
+    .invoice-preview {
+      background-color: white;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: var(--box-shadow);
+      margin-bottom: 2rem;
+      border-left: 4px solid var(--secondary);
+    }
+
+    .invoice-preview h2 {
+      color: var(--secondary);
+      margin-bottom: 1.5rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      position: relative;
+      padding-bottom: 0.5rem;
+    }
+
+    .invoice-preview h2::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 80px;
+      height: 3px;
+      background: linear-gradient(to right, var(--secondary), var(--primary));
+      border-radius: 2px;
+    }
+
+    #invoicePreview {
+      margin-bottom: 2rem;
+      transition: var(--transition);
+    }
+
+    #invoicePreview:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    #invoiceChart {
+      margin-top: 2rem;
+      max-height: 250px;
+    }
+
+    @media (max-width: 900px) {
+      .container div {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .preview-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid var(--secondary-light);
+    }
+
+    .preview-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+    }
+
+    .preview-table th {
+      background: linear-gradient(to right, var(--primary), var(--primary-light));
+      color: white;
+      padding: 12px;
+      text-align: left;
+    }
+
+    .preview-table td {
+      padding: 12px;
+      border-bottom: 1px solid var(--gray-light);
+    }
+
+    .preview-totals {
+      background-color: #f8fafc;
+      padding: 15px;
+      border-radius: 8px;
+      text-align: right;
+      margin-top: 20px;
+    }
+
+    .preview-totals .total-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+    }
+
+    .preview-totals .total-final {
+      font-weight: bold;
+      font-size: 1.2rem;
+      color: var(--primary);
+      border-top: 2px solid var(--gray-light);
+      padding-top: 10px;
+      margin-top: 10px;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.7); }
+      70% { box-shadow: 0 0 0 10px rgba(249, 115, 22, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0); }
+    }
+
+    .pulse-button {
+      animation: pulse 2s infinite;
+    }
+
+    .invoice-paper {
+      background-color: white;
+      padding: 30px;
+      border-radius: 8px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .invoice-paper::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 0 50px 50px 0;
+      border-color: transparent var(--secondary-light) transparent transparent;
+      z-index: 2;
+    }
+
+    .company-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+
+    .company-logo i {
+      color: var(--secondary);
+    }
+
+    #loadingOverlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      display: none;
+    }
+
+    .spinner {
+      width: 50px;
+      height: 50px;
+      border: 5px solid #f3f3f3;
+      border-top: 5px solid var(--primary);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div id="loadingOverlay">
+    <div class="spinner"></div>
+  </div>
+
+  <header>
+    <nav class="navbar">
+      <a href="index.html" class="navbar-brand">
+        <i class="fas fa-file-invoice-dollar"></i> Invoice System
+      </a>
+      <div class="nav-links">
+        <a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+        <a href="customer.html"><i class="fas fa-users"></i> Customers</a>
+        <a href="product.html"><i class="fas fa-boxes"></i> Products</a>
+        <a href="invoice.html" class="active"><i class="fas fa-file-invoice"></i> Invoices</a>
+        <a href="logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+      </div>
+    </nav>
+  </header>
+
+  <div class="container animated">
+    <h1><i class="fas fa-file-invoice"></i> Create New Invoice</h1>
+    
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+      <div class="form-container">
+        <form id="invoiceForm">
+          <div class="form-group">
+            <label for="customer"><i class="fas fa-user"></i> Customer</label>
+            <select id="customer" name="customer_id" class="form-control" required>
+              <option value="">Select a customer</option>
+              <option value="1">John Doe (john@example.com)</option>
+              <option value="2">Jane Smith (jane@example.com)</option>
+              <option value="3">Acme Corp (contact@acme.com)</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label for="invoiceDate"><i class="fas fa-calendar"></i> Invoice Date</label>
+            <input type="date" id="invoiceDate" name="invoice_date" class="form-control" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="dueDate"><i class="fas fa-calendar-check"></i> Due Date</label>
+            <input type="date" id="dueDate" name="due_date" class="form-control" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="notes"><i class="fas fa-sticky-note"></i> Notes</label>
+            <textarea id="notes" name="notes" class="form-control" rows="3" placeholder="Any additional notes..."></textarea>
+          </div>
+          
+          <h3><i class="fas fa-boxes"></i> Invoice Items</h3>
+          <div id="itemsContainer">
+            <div class="invoice-item">
+              <div class="form-group">
+                <label><i class="fas fa-box-open"></i> Product</label>
+                <select name="product_id" class="form-control product-select" required>
+                  <option value="">Select a product</option>
+                  <option value="1" data-price="500.00" data-tax-rate="10.00" data-description="Website Design Service">Website Design ($500.00)</option>
+                  <option value="2" data-price="300.00" data-tax-rate="8.00" data-description="SEO Optimization Package">SEO Service ($300.00)</option>
+                  <option value="3" data-price="100.00" data-tax-rate="5.00" data-description="Basic Hosting Plan">Hosting Plan ($100.00)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label><i class="fas fa-hashtag"></i> Quantity</label>
+                <input type="number" name="quantity" class="form-control" min="1" value="1" required>
+              </div>
+              <div class="form-group">
+                <label><i class="fas fa-tag"></i> Unit Price</label>
+                <input type="number" name="unit_price" class="form-control unit-price" step="0.01" min="0" required>
+              </div>
+              <div class="form-group">
+                <label><i class="fas fa-percentage"></i> Tax Rate (%)</label>
+                <input type="number" name="tax_rate" class="form-control tax-rate" step="0.01" min="0" value="0">
+              </div>
+              <div class="form-group">
+                <label><i class="fas fa-align-left"></i> Description</label>
+                <input type="text" name="description" class="form-control" placeholder="Item description">
+              </div>
+              <button type="button" class="btn btn-danger remove-item">
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+          </div>
+          
+          <button type="button" id="addItem" class="btn btn-outline">
+            <i class="fas fa-plus"></i> Add Item
+          </button>
+          
+          <div class="form-group" style="margin-top: 20px;">
+            <label for="discount"><i class="fas fa-tag"></i> Discount (%)</label>
+            <input type="number" id="discount" name="discount" class="form-control" step="0.01" min="0" max="100" value="0">
+          </div>
+          
+          <button type="button" id="downloadPreview" class="btn btn-secondary btn-block">
+            <i class="fas fa-download"></i> Generate Invoice
+          </button>
+          
+          <!-- <button type="submit" class="btn btn-primary btn-block pulse-button" style="margin-top: 10px;">
+            <i class="fas fa-file-invoice"></i>
+          </button> -->
+        </form>
+      </div>
+      
+      <div class="invoice-preview">
+        <h2><i class="fas fa-eye"></i> Invoice Preview</h2>
+        <div id="invoicePreview">
+          <div class="invoice-paper">
+            <div class="preview-header">
+              <div>
+                <h3 style="color: var(--primary); margin-bottom: 5px;">Invoice #INV-001</h3>
+                <p>Date: <span id="previewDate">2023-06-15</span></p>
+                <p>Due Date: <span id="previewDueDate">2023-06-30</span></p>
+              </div>
+              <div style="text-align: right;">
+                <div class="company-logo">
+                  <i class="fas fa-building"></i> Company
+                </div>
+                <p>123 Business St</p>
+                <p>City, State 10001</p>
+              </div>
+            </div>
+            
+            <div style="margin: 20px 0; padding: 15px; background-color: #f8fafc; border-radius: 8px;">
+              <h4 style="color: var(--secondary); margin-bottom: 8px;">Bill To:</h4>
+              <p id="previewCustomer" style="font-size: 1.1rem; font-weight: 500;">Customer Name</p>
+              <p id="previewCustomerEmail" style="color: var(--gray);">customer@example.com</p>
+            </div>
+            
+            <table class="preview-table">
+              <thead>
+                <tr>
+                  <th style="border-radius: 8px 0 0 0;">Description</th>
+                  <th style="text-align: right;">Qty</th>
+                  <th style="text-align: right;">Price</th>
+                  <th style="text-align: right; border-radius: 0 8px 0 0;">Amount</th>
+                </tr>
+              </thead>
+              <tbody id="previewItems">
+                <tr>
+                  <td colspan="4" style="padding: 20px; text-align: center;">Add items to see preview</td>
+                </tr>
+              </tbody>
+            </table>
+            
+            <div class="preview-totals">
+              <div class="total-row">
+                <span>Subtotal:</span>
+                <span id="previewSubtotal">$0.00</span>
+              </div>
+              <div class="total-row">
+                <span>Tax:</span>
+                <span id="previewTax">$0.00</span>
+              </div>
+              <div class="total-row">
+                <span>Discount:</span>
+                <span id="previewDiscount">$0.00 (0%)</span>
+              </div>
+              <div class="total-row total-final">
+                <span>Total:</span>
+                <span id="previewTotal">$0.00</span>
+              </div>
+            </div>
+            
+            <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--gray-light);">
+              <p id="previewNotes" style="color: var(--gray);">Notes: Thank you for your business!</p>
+            </div>
+          </div>
+        </div>
+        
+        <canvas id="invoiceChart" width="400" height="200" style="margin-top: 20px;"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Set default dates
+      const today = new Date();
+      document.getElementById('invoiceDate').valueAsDate = today;
+      
+      const dueDate = new Date();
+      dueDate.setDate(today.getDate() + 15);
+      document.getElementById('dueDate').valueAsDate = dueDate;
+      
+      // Update preview dates
+      document.getElementById('previewDate').textContent = formatDate(today);
+      document.getElementById('previewDueDate').textContent = formatDate(dueDate);
+      
+      // Initialize chart
+      const ctx = document.getElementById('invoiceChart').getContext('2d');
+      const chart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Products', 'Services', 'Tax'],
+          datasets: [{
+            data: [0, 0, 0],
+            backgroundColor: [
+              'rgba(79, 70, 229, 0.7)',
+              'rgba(249, 115, 22, 0.7)',
+              'rgba(16, 185, 129, 0.7)'
+            ],
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: {
+              position: 'bottom',
+            }
+          }
+        }
+      });
+      
+      // Add event listeners for date changes
+      document.getElementById('invoiceDate').addEventListener('change', function() {
+        document.getElementById('previewDate').textContent = formatDate(new Date(this.value));
+      });
+      
+      document.getElementById('dueDate').addEventListener('change', function() {
+        document.getElementById('previewDueDate').textContent = formatDate(new Date(this.value));
+      });
+      
+      // Customer change
+      document.getElementById('customer').addEventListener('change', function() {
+        const selectedOption = this.options[this.selectedIndex];
+        if (selectedOption.value) {
+          const customerName = selectedOption.text.split(' (')[0];
+          const customerEmail = selectedOption.text.match(/\((.*)\)/)[1];
+          document.getElementById('previewCustomer').textContent = customerName;
+          document.getElementById('previewCustomerEmail').textContent = customerEmail;
+        } else {
+          document.getElementById('previewCustomer').textContent = 'Customer Name';
+          document.getElementById('previewCustomerEmail').textContent = 'customer@example.com';
+        }
+      });
+      
+      // Notes change
+      document.getElementById('notes').addEventListener('input', function() {
+        document.getElementById('previewNotes').textContent = 'Notes: ' + (this.value || 'Thank you for your business!');
+      });
+      
+      // Product selection change
+      document.addEventListener('change', function(e) {
+        if (e.target.classList.contains('product-select')) {
+          const selectedOption = e.target.options[e.target.selectedIndex];
+          if (selectedOption.value) {
+            const itemContainer = e.target.closest('.invoice-item');
+            itemContainer.querySelector('.unit-price').value = selectedOption.dataset.price;
+            itemContainer.querySelector('.tax-rate').value = selectedOption.dataset.taxRate;
+            const descriptionInput = itemContainer.querySelector('input[name="description"]');
+            if (!descriptionInput.value) {
+              descriptionInput.value = selectedOption.dataset.description || '';
+            }
+            updatePreview();
+          }
+        }
+      });
+      
+      // Add item button
+      document.getElementById('addItem').addEventListener('click', function() {
+        const container = document.getElementById('itemsContainer');
+        const newItem = container.firstElementChild.cloneNode(true);
+        
+        // Clear values in the new item
+        newItem.querySelector('.product-select').value = '';
+        newItem.querySelector('input[name="quantity"]').value = '1';
+        newItem.querySelector('.unit-price').value = '';
+        newItem.querySelector('.tax-rate').value = '0';
+        newItem.querySelector('input[name="description"]').value = '';
+        
+        // Add remove event listener
+        newItem.querySelector('.remove-item').addEventListener('click', function() {
+          if (document.querySelectorAll('.invoice-item').length > 1) {
+            container.removeChild(newItem);
+            updatePreview();
+          } else {
+            alert("You need at least one item in the invoice.");
+          }
+        });
+        
+        container.appendChild(newItem);
+        
+        // Add animation effect for new item
+        newItem.style.animation = 'fadeIn 0.5s ease-in-out';
+      });
+      
+      // Remove item button
+      document.addEventListener('click', function(e) {
+        if (e.target.classList.contains('remove-item')) {
+          const item = e.target.closest('.invoice-item');
+          if (document.querySelectorAll('.invoice-item').length > 1) {
+            item.remove();
+            updatePreview();
+          } else {
+            alert("You need at least one item in the invoice.");
+          }
+        }
+      });
+      
+      // Real-time preview updates
+      document.getElementById('itemsContainer').addEventListener('input', updatePreview);
+      document.getElementById('discount').addEventListener('input', updatePreview);
+      
+      // Download Preview button
+      document.getElementById('downloadPreview').addEventListener('click', function() {
+        // Show loading overlay
+        document.getElementById('loadingOverlay').style.display = 'flex';
+        
+        // Get the preview element
+        const element = document.getElementById('invoicePreview');
+        
+        // Use html2canvas to capture the preview
+        html2canvas(element, {
+          scale: 2, // Higher quality
+          logging: false,
+          useCORS: true,
+          allowTaint: true
+        }).then(canvas => {
+          // Create PDF
+          const { jsPDF } = window.jspdf;
+          const pdf = new jsPDF('p', 'mm', 'a4');
+          
+          // Calculate dimensions
+          const imgData = canvas.toDataURL('image/png');
+          const pdfWidth = pdf.internal.pageSize.getWidth();
+          const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+          
+          // Add image to PDF
+          pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+          
+          // Generate filename with current date
+          const today = new Date();
+          const dateStr = today.toISOString().split('T')[0];
+          const filename = `invoice_preview_${dateStr}.pdf`;
+          
+          // Download the PDF
+          pdf.save(filename);
+          
+          // Hide loading overlay
+          document.getElementById('loadingOverlay').style.display = 'none';
+        }).catch(error => {
+          console.error('Error generating PDF:', error);
+          alert('Error generating PDF. Please try again.');
+          document.getElementById('loadingOverlay').style.display = 'none';
+        });
+      });
+      
+      // Form submission (disabled in this version)
+      document.getElementById('invoiceForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        alert('This demo only supports downloading the preview. Backend functionality is disabled.');
+      });
+      
+      function updatePreview() {
+        const items = Array.from(document.querySelectorAll('.invoice-item'));
+        const discount = parseFloat(document.getElementById('discount').value) || 0;
+        
+        let subtotal = 0;
+        let taxTotal = 0;
+        const previewItems = [];
+        
+        items.forEach(item => {
+          const quantity = parseFloat(item.querySelector('input[name="quantity"]').value) || 0;
+          const unitPrice = parseFloat(item.querySelector('.unit-price').value) || 0;
+          const taxRate = parseFloat(item.querySelector('.tax-rate').value) || 0;
+          const description = item.querySelector('input[name="description"]').value || 
+                            (item.querySelector('.product-select').options[item.querySelector('.product-select').selectedIndex]?.text.split(' (')[0] || 'Item');
+          
+          const amount = quantity * unitPrice;
+          const tax = amount * (taxRate / 100);
+          
+          subtotal += amount;
+          taxTotal += tax;
+          
+          previewItems.push({
+            name: description,
+            quantity,
+            unitPrice,
+            amount
+          });
+        });
+        
+        const discountAmount = subtotal * (discount / 100);
+        const total = subtotal + taxTotal - discountAmount;
+        
+        // Update preview table
+        const previewItemsContainer = document.getElementById('previewItems');
+        previewItemsContainer.innerHTML = '';
+        
+        if (previewItems.length === 0) {
+          previewItemsContainer.innerHTML = '<tr><td colspan="4" style="padding: 20px; text-align: center;">Add items to see preview</td></tr>';
+        } else {
+          previewItems.forEach((item, index) => {
+            const row = document.createElement('tr');
+            row.style.borderBottom = '1px solid #e5e7eb';
+            row.style.backgroundColor = index % 2 === 0 ? '#ffffff' : '#f9fafb';
+            row.innerHTML = `
+              <td style="padding: 12px;">${item.name}</td>
+              <td style="padding: 12px; text-align: right;">${item.quantity}</td>
+              <td style="padding: 12px; text-align: right;">$${item.unitPrice.toFixed(2)}</td>
+              <td style="padding: 12px; text-align: right;">$${item.amount.toFixed(2)}</td>
+            `;
+            previewItemsContainer.appendChild(row);
+          });
+        }
+        
+        // Update totals
+        document.getElementById('previewSubtotal').textContent = '$' + subtotal.toFixed(2);
+        document.getElementById('previewTax').textContent = '$' + taxTotal.toFixed(2);
+        document.getElementById('previewDiscount').textContent = '$' + discountAmount.toFixed(2) + ` (${discount}%)`;
+        document.getElementById('previewTotal').textContent = '$' + total.toFixed(2);
+        
+        // Update chart
+        if (subtotal > 0) {
+          chart.data.datasets[0].data = [subtotal * 0.7, subtotal * 0.3, taxTotal];
+          chart.update();
+        }
+      }
+      
+      function formatDate(date) {
+        if (!date) return '';
+        if (typeof date === 'string') {
+          return date.split('T')[0];
+        }
+        return date.toISOString().split('T')[0];
+      }
+    });
+  </script>
+</body>
+</html>

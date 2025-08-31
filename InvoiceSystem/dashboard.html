@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Invoice System</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --primary: #4361ee;
+      --primary-light: #4895ef;
+      --secondary: #3f37c9;
+      --accent: #4cc9f0;
+      --success: #38b000;
+      --warning: #ffaa00;
+      --danger: #ef233c;
+      --light: #f8f9fa;
+      --dark: #212529;
+      --gray: #6c757d;
+      --white: #ffffff;
+      --card-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #f5f7fb;
+      color: var(--dark);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    header {
+      background: var(--white);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 30px;
+    }
+
+    .navbar-brand {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .navbar-brand i {
+      font-size: 1.3rem;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 20px;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--dark);
+      font-weight: 500;
+      padding: 8px 15px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: var(--transition);
+    }
+
+    .nav-links a:hover {
+      color: var(--primary);
+      background-color: rgba(67, 97, 238, 0.1);
+    }
+
+    .nav-links a.active {
+      color: var(--white);
+      background-color: var(--primary);
+    }
+
+    .nav-links a i {
+      font-size: 0.9rem;
+    }
+
+    h1, h2, h3 {
+      color: var(--dark);
+      margin-bottom: 1rem;
+    }
+
+    h1 {
+      font-size: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    h1 i {
+      color: var(--primary);
+    }
+
+    h2 {
+      font-size: 1.5rem;
+      padding-bottom: 10px;
+      border-bottom: 2px solid rgba(0,0,0,0.1);
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 25px;
+      margin: 30px 0;
+    }
+
+    .dashboard-card {
+      background: var(--white);
+      border-radius: 12px;
+      padding: 25px;
+      box-shadow: var(--card-shadow);
+      transition: var(--transition);
+      border-top: 4px solid;
+    }
+
+    .dashboard-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+    }
+
+    .dashboard-card h3 {
+      font-size: 1.1rem;
+      color: var(--gray);
+      margin-bottom: 15px;
+      font-weight: 500;
+    }
+
+    .count {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin: 15px 0;
+    }
+
+    .dashboard-card:nth-child(1) .count { color: var(--primary); }
+    .dashboard-card:nth-child(2) .count { color: var(--success); }
+    .dashboard-card:nth-child(3) .count { color: var(--accent); }
+    .dashboard-card:nth-child(4) .count { color: var(--warning); }
+
+    .btn {
+      display: inline-block;
+      padding: 10px 20px;
+      border-radius: 6px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: var(--transition);
+      cursor: pointer;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--white);
+      border: none;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--secondary);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(67, 97, 238, 0.3);
+    }
+
+    .btn-outline {
+      background-color: transparent;
+      border: 1px solid var(--gray);
+      color: var(--gray);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background-color: rgba(67, 97, 238, 0.05);
+    }
+
+    .quick-actions {
+      margin-top: 40px;
+    }
+
+    .actions-container {
+      display: flex;
+      gap: 15px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    .chart-container {
+      background: var(--white);
+      border-radius: 12px;
+      padding: 25px;
+      margin-top: 40px;
+      box-shadow: var(--card-shadow);
+    }
+
+    .recent-invoices {
+      background: var(--white);
+      border-radius: 12px;
+      padding: 25px;
+      margin-top: 30px;
+      box-shadow: var(--card-shadow);
+    }
+
+    .invoice-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+
+    .invoice-table th, .invoice-table td {
+      padding: 12px 15px;
+      text-align: left;
+      border-bottom: 1px solid rgba(0,0,0,0.05);
+    }
+
+    .invoice-table th {
+      font-weight: 600;
+      color: var(--gray);
+      font-size: 0.9rem;
+    }
+
+    .invoice-table tr:hover {
+      background-color: rgba(67, 97, 238, 0.03);
+    }
+
+    .status {
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    .status.paid {
+      background-color: rgba(56, 176, 0, 0.1);
+      color: var(--success);
+    }
+
+    .status.pending {
+      background-color: rgba(255, 170, 0, 0.1);
+      color: var(--warning);
+    }
+
+    .status.overdue {
+      background-color: rgba(239, 35, 60, 0.1);
+      color: var(--danger);
+    }
+
+    @media (max-width: 768px) {
+      .navbar {
+        flex-direction: column;
+        padding: 15px;
+      }
+      
+      .nav-links {
+        margin-top: 15px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      
+      .actions-container {
+        flex-direction: column;
+      }
+      
+      .btn {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+
+    /* Animation */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .animated {
+      animation: fadeIn 0.6s ease-out;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="navbar">
+      <a href="index.html" class="navbar-brand">
+        <i class="fas fa-file-invoice-dollar"></i> InvoicePro
+      </a>
+      <div class="nav-links">
+        <a href="dashboard.html" class="active"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+        <a href="customer.html"><i class="fas fa-users"></i> Customers</a>
+        <a href="product.html"><i class="fas fa-boxes"></i> Products</a>
+        <a href="invoice.html"><i class="fas fa-file-invoice"></i> Invoices</a>
+        <a href="login.html"><i class="fas fa-sign-out-alt"></i> Logout</a>
+      </div>
+    </nav>
+  </header>
+
+  <div class="container animated">
+    <h1><i class="fas fa-tachometer-alt"></i> Dashboard Overview</h1>
+    
+    <div class="dashboard-grid">
+      <div class="dashboard-card animated" style="border-top-color: var(--primary); animation-delay: 0.2s;">
+        <h3><i class="fas fa-users"></i> Total Customers</h3>
+        <div class="count" id="customer-count">12</div>
+        <a href="customer.html" class="btn btn-outline">
+          <i class="fas fa-list"></i> View All
+        </a>
+      </div>
+      
+      <div class="dashboard-card animated" style="border-top-color: var(--success); animation-delay: 0.3s;">
+        <h3><i class="fas fa-boxes"></i> Total Products</h3>
+        <div class="count" id="product-count">5</div>
+        <a href="product.html" class="btn btn-outline">
+          <i class="fas fa-list"></i> View All
+        </a>
+      </div>
+      
+      <div class="dashboard-card animated" style="border-top-color: var(--accent); animation-delay: 0.4s;">
+        <h3><i class="fas fa-file-invoice"></i> Total Invoices</h3>
+        <div class="count" id="invoice-count">34</div>
+        <a href="invoice.html" class="btn btn-outline">
+          <i class="fas fa-list"></i> View All
+        </a>
+      </div>
+      
+      <div class="dashboard-card animated" style="border-top-color: var(--warning); animation-delay: 0.5s;">
+        <h3><i class="fas fa-dollar-sign"></i> Revenue</h3>
+        <div class="count" id="revenue-count">$24,589</div>
+        <a href="#" class="btn btn-outline">
+          <i class="fas fa-chart-bar"></i> View Reports
+        </a>
+      </div>
+    </div>
+    
+    <div class="chart-container animated" style="animation-delay: 0.6s;">
+      <h2><i class="fas fa-chart-line"></i> Monthly Revenue</h2>
+      <canvas id="revenueChart" height="300"></canvas>
+    </div>
+    
+    <div class="recent-invoices animated" style="animation-delay: 0.7s;">
+      <h2><i class="fas fa-clock"></i> Recent Invoices</h2>
+      <table class="invoice-table">
+        <thead>
+          <tr>
+            <th>Invoice #</th>
+            <th>Customer</th>
+            <th>Date</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="recent-invoices">
+          <!-- Will be populated by JavaScript -->
+        </tbody>
+      </table>
+    </div>
+    
+    <div class="quick-actions animated" style="animation-delay: 0.8s;">
+      <h2><i class="fas fa-bolt"></i> Quick Actions</h2>
+      <div class="actions-container">
+        <a href="customer.html" class="btn btn-primary">
+          <i class="fas fa-user-plus"></i> Add Customer
+        </a>
+        <a href="product.html" class="btn btn-primary">
+          <i class="fas fa-box-open"></i> Add Product
+        </a>
+        <a href="invoice.html" class="btn btn-primary">
+          <i class="fas fa-file-invoice"></i> Create Invoice
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Simulate loading data
+      setTimeout(() => {
+        // Animate counting up
+        animateValue("customer-count", 0, 128, 1000);
+        animateValue("product-count", 0, 56, 1000);
+        animateValue("invoice-count", 0, 342, 1000);
+        
+        // Format revenue with animation
+        let revenue = 0;
+        const targetRevenue = 24589;
+        const revenueInterval = setInterval(() => {
+          revenue += Math.ceil(targetRevenue / 20);
+          if (revenue >= targetRevenue) {
+            revenue = targetRevenue;
+            clearInterval(revenueInterval);
+          }
+          document.getElementById("revenue-count").textContent = "$" + revenue.toLocaleString();
+        }, 50);
+        
+        // Load recent invoices
+        loadRecentInvoices();
+        
+        // Initialize chart
+        initRevenueChart();
+      }, 500);
+      
+      // Add hover effects to cards
+      const cards = document.querySelectorAll('.dashboard-card');
+      cards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+          this.style.transform = 'translateY(-5px)';
+        });
+        card.addEventListener('mouseleave', function() {
+          this.style.transform = 'translateY(0)';
+        });
+      });
+    });
+    
+    function animateValue(id, start, end, duration) {
+      const obj = document.getElementById(id);
+      let startTimestamp = null;
+      const step = (timestamp) => {
+        if (!startTimestamp) startTimestamp = timestamp;
+        const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+        obj.innerHTML = Math.floor(progress * (end - start) + start);
+        if (progress < 1) {
+          window.requestAnimationFrame(step);
+        }
+      };
+      window.requestAnimationFrame(step);
+    }
+    
+    function loadRecentInvoices() {
+      const invoices = [
+        { id: "INV-2023-056", customer: "Acme Corp", date: "2023-06-15", amount: "$1,250.00", status: "paid" },
+        { id: "INV-2023-055", customer: "XYZ Ltd", date: "2023-06-14", amount: "$850.50", status: "paid" },
+        { id: "INV-2023-054", customer: "ABC Industries", date: "2023-06-12", amount: "$2,450.00", status: "pending" },
+        { id: "INV-2023-053", customer: "Sample Client", date: "2023-06-10", amount: "$575.75", status: "overdue" },
+        { id: "INV-2023-052", customer: "Test Company", date: "2023-06-08", amount: "$1,800.00", status: "paid" }
+      ];
+      
+      const tableBody = document.getElementById("recent-invoices");
+      tableBody.innerHTML = '';
+      
+      invoices.forEach(invoice => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${invoice.id}</td>
+          <td>${invoice.customer}</td>
+          <td>${invoice.date}</td>
+          <td>${invoice.amount}</td>
+          <td><span class="status ${invoice.status}">${invoice.status.charAt(0).toUpperCase() + invoice.status.slice(1)}</span></td>
+          <td><a href="invoice-detail.html?id=${invoice.id}" class="btn btn-outline" style="padding: 5px 10px; font-size: 0.8rem;">View</a></td>
+        `;
+        tableBody.appendChild(row);
+      });
+    }
+    
+    function initRevenueChart() {
+      const ctx = document.getElementById('revenueChart').getContext('2d');
+      const chart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+          datasets: [{
+            label: 'Revenue ($)',
+            data: [3200, 4500, 3800, 5100, 6200, 7900, 8700, 8200, 7800, 9500, 11000, 12500],
+            backgroundColor: 'rgba(67, 97, 238, 0.7)',
+            borderColor: 'rgba(67, 97, 238, 1)',
+            borderWidth: 1,
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: {
+              display: false
+            },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  return '$' + context.raw.toLocaleString();
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                callback: function(value) {
+                  return '$' + value.toLocaleString();
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+  </script>
+</body>
+</html>

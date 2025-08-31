@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Products | Invoice System</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    /* ... (keep all your existing CSS styles) ... */
+    :root {
+      --primary: #6c5ce7;
+      --primary-light: #a29bfe;
+      --secondary: #00cec9;
+      --danger: #ff7675;
+      --warning: #fdcb6e;
+      --success: #00b894;
+      --dark: #2d3436;
+      --light: #f5f6fa;
+      --gray: #dfe6e9;
+      --white: #ffffff;
+      --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      --transition: all 0.3s ease;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    
+    body {
+      background-color: #f8f9fa;
+      color: var(--dark);
+      line-height: 1.6;
+    }
+    
+    .navbar {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: var(--shadow);
+    }
+    
+    .navbar-brand {
+      color: white;
+      font-size: 1.5rem;
+      font-weight: bold;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+    }
+    
+    .navbar-brand i {
+      margin-right: 10px;
+      font-size: 1.8rem;
+    }
+    
+    .nav-links {
+      display: flex;
+      gap: 1.5rem;
+    }
+    
+    .nav-links a {
+      color: rgba(255, 255, 255, 0.8);
+      text-decoration: none;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      transition: var(--transition);
+      padding: 0.5rem 0;
+    }
+    
+    .nav-links a:hover, .nav-links a.active {
+      color: white;
+      transform: translateY(-2px);
+    }
+    
+    .nav-links a i {
+      margin-right: 8px;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 0 2rem;
+    }
+    
+    .btn {
+      padding: 0.6rem 1.2rem;
+      border: none;
+      border-radius: 6px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .btn i {
+      margin-right: 8px;
+    }
+    
+    .btn-primary {
+      background-color: var(--primary);
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      background-color: #5a4bcf;
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+    
+    .btn-outline {
+      background-color: transparent;
+      border: 1px solid var(--primary);
+      color: var(--primary);
+    }
+    
+    .btn-outline:hover {
+      background-color: var(--primary-light);
+      color: white;
+    }
+    
+    .btn-danger {
+      background-color: var(--danger);
+      color: white;
+    }
+    
+    .btn-danger:hover {
+      background-color: #e17076;
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+    
+    .btn-block {
+      display: block;
+      width: 100%;
+    }
+    
+    .card {
+      background-color: var(--white);
+      border-radius: 10px;
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 2rem;
+    }
+    
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--gray);
+    }
+    
+    .card-title {
+      font-size: 1.5rem;
+      color: var(--dark);
+      display: flex;
+      align-items: center;
+    }
+    
+    .card-title i {
+      margin-right: 10px;
+      color: var(--primary);
+    }
+    
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+    }
+    
+    th, td {
+      padding: 12px 15px;
+      text-align: left;
+      border-bottom: 1px solid var(--gray);
+    }
+    
+    th {
+      background-color: var(--primary);
+      color: white;
+      font-weight: 500;
+    }
+    
+    tr:hover {
+      background-color: rgba(108, 92, 231, 0.05);
+    }
+    
+    .form-container {
+      background-color: var(--white);
+      border-radius: 10px;
+      padding: 2rem;
+      box-shadow: var(--shadow);
+      margin-top: 2rem;
+      animation: fadeIn 0.5s ease;
+    }
+    
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+    
+    label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+      color: var(--dark);
+    }
+    
+    label i {
+      margin-right: 8px;
+      color: var(--primary);
+    }
+    
+    .form-control {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      border: 1px solid var(--gray);
+      border-radius: 6px;
+      font-size: 1rem;
+      transition: var(--transition);
+    }
+    
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.2);
+    }
+    
+    textarea.form-control {
+      min-height: 100px;
+      resize: vertical;
+    }
+    
+    .action-buttons {
+      display: flex;
+      gap: 8px;
+    }
+    
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.6rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    
+    .badge-service {
+      background-color: #ffeaa7;
+      color: #e17055;
+    }
+    
+    .badge-product {
+      background-color: #a5d8ff;
+      color: #1971c2;
+    }
+    
+    .badge-digital {
+      background-color: #d8f5a2;
+      color: #5c940d;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .loading-spinner {
+      display: none;
+      border: 4px solid rgba(0, 0, 0, 0.1);
+      border-radius: 50%;
+      border-top: 4px solid var(--primary);
+      width: 30px;
+      height: 30px;
+      animation: spin 1s linear infinite;
+      margin: 20px auto;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    /* Alert Styles */
+    .alert {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 15px 20px;
+      border-radius: 6px;
+      color: white;
+      display: flex;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      z-index: 1000;
+      animation: slideIn 0.3s ease;
+    }
+    
+    .alert i {
+      margin-right: 10px;
+      font-size: 1.2rem;
+    }
+    
+    .alert.success {
+      background-color: var(--success);
+    }
+    
+    .alert.error {
+      background-color: var(--danger);
+    }
+    
+    .fade-out {
+      animation: fadeOut 0.5s ease;
+      opacity: 0;
+    }
+    
+    @keyframes slideIn {
+      from { transform: translateX(100%); }
+      to { transform: translateX(0); }
+    }
+    
+    @keyframes fadeOut {
+      from { opacity: 1; }
+      to { opacity: 0; }
+    }
+    
+    /* Responsive styles */
+    @media (max-width: 768px) {
+      .navbar {
+        flex-direction: column;
+        padding: 1rem;
+      }
+      
+      .nav-links {
+        margin-top: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      
+      .container {
+        padding: 0 1rem;
+      }
+      
+      table {
+        display: block;
+        overflow-x: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="navbar">
+      <a href="index.html" class="navbar-brand">
+        <i class="fas fa-file-invoice-dollar"></i> Invoice System
+      </a>
+      <div class="nav-links">
+        <a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+        <a href="customer.html"><i class="fas fa-users"></i> Customers</a>
+        <a href="product.html" class="active"><i class="fas fa-boxes"></i> Products</a>
+        <a href="invoice.html"><i class="fas fa-file-invoice"></i> Invoices</a>
+        <a href="logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+      </div>
+    </nav>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <div class="card-header">
+        <h1 class="card-title"><i class="fas fa-boxes"></i> Product Management</h1>
+        <button id="addProductBtn" class="btn btn-primary">
+          <i class="fas fa-plus"></i> Add Product
+        </button>
+      </div>
+      
+      <!-- Product List -->
+      <table id="productsTable">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Description</th>
+            <th>Category</th>
+            <th style="text-align: right;">Price</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="productsTableBody">
+          <!-- Products will be loaded here dynamically -->
+        </tbody>
+      </table>
+      <div id="loadingSpinner" class="loading-spinner"></div>
+    </div>
+    
+    <!-- Add/Edit Product Form (initially hidden) -->
+    <div id="productFormContainer" class="form-container" style="display: none;">
+      <h2 class="card-title"><i class="fas fa-box-open"></i> <span id="formTitle">Add New Product</span></h2>
+      <form method="POST" action="product" id="productForm">
+        <input type="hidden" id="product_id" name="product_id" value="">
+        <input type="hidden" id="action" name="action" value="add">
+        
+        <div class="form-group">
+          <label for="name"><i class="fas fa-tag"></i> Product Name *</label>
+          <input type="text" id="name" name="name" class="form-control" placeholder="Enter product name" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="description"><i class="fas fa-align-left"></i> Description</label>
+          <textarea id="description" name="description" class="form-control" placeholder="Enter product description"></textarea>
+        </div>
+        
+        <div class="form-group">
+          <label for="price"><i class="fas fa-dollar-sign"></i> Price *</label>
+          <input type="number" id="price" name="price" class="form-control" step="0.01" min="0" placeholder="Enter product price" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="category"><i class="fas fa-list"></i> Category *</label>
+          <select id="category" name="category" class="form-control" required>
+            <option value="">Select a category</option>
+            <option value="service">Service</option>
+            <option value="product">Physical Product</option>
+            <option value="digital">Digital Product</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label for="taxRate"><i class="fas fa-percentage"></i> Default Tax Rate (%) *</label>
+          <input type="number" id="taxRate" name="tax_rate" class="form-control" step="0.01" min="0" value="0" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="sku"><i class="fas fa-barcode"></i> SKU (Stock Keeping Unit)</label>
+          <input type="text" id="sku" name="sku" class="form-control" placeholder="Enter product SKU">
+        </div>
+        
+        <div class="form-group" style="display: flex; gap: 1rem;">
+          <button type="submit" class="btn btn-primary" style="flex: 1;">
+            <i class="fas fa-save"></i> Save Product
+          </button>
+          <button type="button" id="cancelFormBtn" class="btn btn-outline" style="flex: 1;">
+            <i class="fas fa-times"></i> Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const addProductBtn = document.getElementById('addProductBtn');
+      const cancelFormBtn = document.getElementById('cancelFormBtn');
+      const formContainer = document.getElementById('productFormContainer');
+      const productForm = document.getElementById('productForm');
+      const productsTableBody = document.getElementById('productsTableBody');
+      const loadingSpinner = document.getElementById('loadingSpinner');
+      const formTitle = document.getElementById('formTitle');
+      
+      // Load products when page loads
+      loadProducts();
+      
+      // Toggle form visibility
+      addProductBtn.addEventListener('click', function() {
+        productForm.reset();
+        document.getElementById('action').value = 'add';
+        document.getElementById('product_id').value = '';
+        document.getElementById('taxRate').value = '0';
+        formTitle.textContent = 'Add New Product';
+        formContainer.style.display = 'block';
+        window.scrollTo({
+          top: formContainer.offsetTop - 20,
+          behavior: 'smooth'
+        });
+      });
+      
+      // Hide form when cancel is clicked
+      cancelFormBtn.addEventListener('click', function() {
+        formContainer.style.display = 'none';
+        productForm.reset();
+      });
+      
+      // Form submission
+      productForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        // Validate required fields
+        const name = document.getElementById('name').value.trim();
+        const price = document.getElementById('price').value.trim();
+        const category = document.getElementById('category').value;
+        
+        if (!name) {
+          showAlert('error', 'Product name is required');
+          document.getElementById('name').focus();
+          return;
+        }
+        
+        if (!price) {
+          showAlert('error', 'Product price is required');
+          document.getElementById('price').focus();
+          return;
+        }
+        
+        if (!category) {
+          showAlert('error', 'Product category is required');
+          document.getElementById('category').focus();
+          return;
+        }
+        
+        const formData = new FormData(productForm);
+        const action = formData.get('action');
+        const url = 'product';
+        
+        // Show loading state
+        const submitBtn = productForm.querySelector('button[type="submit"]');
+        const originalBtnText = submitBtn.innerHTML;
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+        
+        fetch(url, {
+          method: 'POST',
+          body: formData
+        })
+        .then(response => {
+          if (!response.ok) {
+            return response.json().then(err => { throw err; });
+          }
+          return response.json();
+        })
+        .then(data => {
+          if (data.success) {
+            formContainer.style.display = 'none';
+            productForm.reset();
+            loadProducts();
+            showAlert('success', data.message || 'Product saved successfully');
+          } else {
+            throw new Error(data.message || 'Error saving product');
+          }
+        })
+        .catch(error => {
+          console.error('Error:', error);
+          showAlert('error', error.message || 'Error saving product');
+        })
+        .finally(() => {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalBtnText;
+        });
+      });
+      
+      // Function to load products from backend
+      function loadProducts() {
+        loadingSpinner.style.display = 'block';
+        productsTableBody.innerHTML = '';
+        
+        fetch('product')
+          .then(response => {
+            if (!response.ok) {
+              throw new Error('Network response was not ok');
+            }
+            return response.json();
+          })
+          .then(products => {
+            loadingSpinner.style.display = 'none';
+            
+            if (products.length === 0) {
+              productsTableBody.innerHTML = `
+                <tr>
+                  <td colspan="5" style="text-align: center;">No products found. Add your first product!</td>
+                </tr>
+              `;
+              return;
+            }
+            
+            products.forEach(product => {
+              const row = document.createElement('tr');
+              row.dataset.productId = product.product_id;
+              
+              // Determine badge class based on category
+              let badgeClass = 'badge-service';
+              if (product.category === 'product') badgeClass = 'badge-product';
+              else if (product.category === 'digital') badgeClass = 'badge-digital';
+              
+              row.innerHTML = `
+                <td>${product.name}</td>
+                <td>${product.description || 'N/A'}</td>
+                <td><span class="badge ${badgeClass}">${product.category || 'N/A'}</span></td>
+                <td style="text-align: right;">$${product.price.toFixed(2)}</td>
+                <td class="action-buttons">
+                  <button class="btn btn-outline edit-btn">
+                    <i class="fas fa-edit"></i> Edit
+                  </button>
+                  <button class="btn btn-danger delete-btn">
+                    <i class="fas fa-trash"></i> Delete
+                  </button>
+                </td>
+              `;
+              
+              productsTableBody.appendChild(row);
+            });
+            
+            // Add event listeners to edit buttons
+            document.querySelectorAll('.edit-btn').forEach(btn => {
+              btn.addEventListener('click', function() {
+                const productId = this.closest('tr').dataset.productId;
+                editProduct(productId);
+              });
+            });
+            
+            // Add event listeners to delete buttons
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+              btn.addEventListener('click', function() {
+                const productId = this.closest('tr').dataset.productId;
+                deleteProduct(productId);
+              });
+            });
+          })
+          .catch(error => {
+            loadingSpinner.style.display = 'none';
+            console.error('Error:', error);
+            productsTableBody.innerHTML = `
+              <tr>
+                <td colspan="5" style="text-align: center; color: var(--danger);">Error loading products. Please try again.</td>
+              </tr>
+            `;
+            showAlert('error', 'Error loading products: ' + error.message);
+          });
+      }
+      
+      // Function to populate form for editing
+      function editProduct(productId) {
+        fetch('product')
+          .then(response => {
+            if (!response.ok) {
+              throw new Error('Network response was not ok');
+            }
+            return response.json();
+          })
+          .then(products => {
+            const product = products.find(p => p.product_id == productId);
+            if (product) {
+              document.getElementById('product_id').value = product.product_id;
+              document.getElementById('action').value = 'edit';
+              document.getElementById('name').value = product.name;
+              document.getElementById('description').value = product.description || '';
+              document.getElementById('price').value = product.price;
+              document.getElementById('taxRate').value = product.tax_rate || 0;
+              document.getElementById('sku').value = product.sku || '';
+              document.getElementById('category').value = product.category || '';
+              
+              formTitle.textContent = 'Edit Product';
+              formContainer.style.display = 'block';
+              window.scrollTo({
+                top: formContainer.offsetTop - 20,
+                behavior: 'smooth'
+              });
+            } else {
+              throw new Error('Product not found');
+            }
+          })
+          .catch(error => {
+            console.error('Error:', error);
+            showAlert('error', 'Error loading product details: ' + error.message);
+          });
+      }
+      
+      // Function to delete a product
+      function deleteProduct(productId) {
+        if (!confirm('Are you sure you want to delete this product?')) return;
+        
+        fetch(`product?product_id=${productId}`, {
+          method: 'DELETE'
+        })
+        .then(response => {
+          if (!response.ok) {
+            return response.json().then(err => { throw err; });
+          }
+          return response.json();
+        })
+        .then(data => {
+          if (data.success) {
+            loadProducts();
+            showAlert('success', data.message || 'Product deleted successfully');
+          } else {
+            throw new Error(data.message || 'Error deleting product');
+          }
+        })
+        .catch(error => {
+          console.error('Error:', error);
+          showAlert('error', error.message || 'Error deleting product');
+        });
+      }
+      
+      // Helper function for showing alerts
+      function showAlert(type, message) {
+        const alertDiv = document.createElement('div');
+        alertDiv.className = `alert ${type}`;
+        alertDiv.innerHTML = `
+          <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+          ${message}
+        `;
+        
+        document.body.appendChild(alertDiv);
+        
+        setTimeout(() => {
+          alertDiv.classList.add('fade-out');
+          setTimeout(() => alertDiv.remove(), 500);
+        }, 3000);
+      }
+    });
+  </script>
+</body>
+</html>
